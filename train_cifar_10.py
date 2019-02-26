@@ -19,6 +19,7 @@ parser.add_argument('--nb_epoch', type=int, default=200, help='Number of trainin
 parser.add_argument('--alpha_zero', type=float, default=0.1, help='Initial learning rate')
 
 parser.add_argument('--model', type=str, default='wrn', help='Type of model to train')
+parset.add_argument('--anneal', type=str, default='cosine', help='Posible annealing schedules: cosine, sine, linear')
 
 # Wide ResNet Parameters
 parser.add_argument('--wrn_N', type=int, default=2, help='Number of WRN blocks. Computed as N = (n - 4) / 6.')
@@ -34,11 +35,12 @@ args = parser.parse_args()
 M = args.M # number of snapshots
 nb_epoch = T = args.nb_epoch # number of epochs
 alpha_zero = args.alpha_zero # initial learning rate
+annealing_schedule = args.anneal # annealing schedule
 
 model_type = str(args.model).lower()
 assert model_type in ['wrn', 'dn'], 'Model type must be one of "wrn" for Wide ResNets or "dn" for DenseNets'
 
-snapshot = SnapshotCallbackBuilder(T, M, alpha_zero)
+snapshot = SnapshotCallbackBuilder(T, M, alpha_zero, annealing_schedule)
 
 batch_size = 128 if model_type == "wrn" else 64
 img_rows, img_cols = 32, 32
