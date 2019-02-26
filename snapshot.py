@@ -76,7 +76,7 @@ class SnapshotCallbackBuilder:
             selected_schedule = self._sine_anneal_schedule
         elif self.anneal_schedule == 'linear':
             selected_schedule = self._linear_anneal_schedule
-        else
+        else:
             print('selected annealing schedule does not exist... defaulting to cosine annealing schedule.')
             selected_schedule = self._cosine_anneal_schedule
 
