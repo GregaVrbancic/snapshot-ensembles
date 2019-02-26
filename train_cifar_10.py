@@ -19,7 +19,7 @@ parser.add_argument('--nb_epoch', type=int, default=200, help='Number of trainin
 parser.add_argument('--alpha_zero', type=float, default=0.1, help='Initial learning rate')
 
 parser.add_argument('--model', type=str, default='wrn', help='Type of model to train')
-parset.add_argument('--anneal', type=str, default='cosine', help='Posible annealing schedules: cosine, sine, linear')
+parser.add_argument('--anneal', type=str, default='cosine', help='Posible annealing schedules: cosine, sine, linear')
 
 # Wide ResNet Parameters
 parser.add_argument('--wrn_N', type=int, default=2, help='Number of WRN blocks. Computed as N = (n - 4) / 6.')
@@ -70,12 +70,12 @@ else:
 if model_type == "wrn":
     model = WRN.create_wide_residual_network(init, nb_classes=10, N=args.wrn_N, k=args.wrn_k, dropout=0.00)
 
-    model_prefix = 'WRN-CIFAR10-%d-%d' % (args.wrn_N * 6 + 4, args.wrn_k)
+    model_prefix = 'WRN-CIFAR10-%s-%d-%d' % (args.anneal, args.wrn_N * 6 + 4, args.wrn_k)
 else:
     model = DN.create_dense_net(nb_classes=10, img_dim=init, depth=args.dn_depth, nb_dense_block=1,
                                 growth_rate=args.dn_growth_rate, nb_filter=16, dropout_rate=0.2)
 
-    model_prefix = 'DenseNet-CIFAR10-%d-%d' % (args.dn_depth, args.dn_growth_rate)
+    model_prefix = 'DenseNet-CIFAR10-%s-%d-%d' % (args.anneal, args.dn_depth, args.dn_growth_rate)
 
 model.compile(loss="categorical_crossentropy", optimizer="sgd", metrics=["acc"])
 print("Finished compiling")
@@ -86,7 +86,7 @@ hist = model.fit_generator(generator.flow(trainX, trainY, batch_size=batch_size)
                    nb_val_samples=testX.shape[0])
 
 with open(model_prefix + ' training.json', mode='w') as f:
-    json.dump(hist.history, f)
+    json.dump(hist.history.tolist(), f)
 
 yPreds = model.predict(testX)
 yPred = np.argmax(yPreds, axis=1)
