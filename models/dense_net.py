@@ -88,7 +88,7 @@ def dense_block(x, nb_layers, nb_filter, growth_rate, dropout_rate=None, weight_
     for i in range(nb_layers):
         x = conv_block(x, growth_rate, dropout_rate, weight_decay)
         feature_list.append(x)
-        x = merge(feature_list, mode='concat', concat_axis=concat_axis)
+        x = merge.Concatenate(concat_axis)(feature_list) 
         nb_filter += growth_rate
 
     return x, nb_filter
@@ -133,8 +133,7 @@ def create_dense_net(nb_classes, img_dim, depth=40, nb_dense_block=1, growth_rat
         x = transition_block(x, nb_filter, dropout_rate=dropout_rate, weight_decay=weight_decay)
 
     # The last dense_block does not have a transition_block
-    x, nb_filter = dense_block(x, nb_layers, nb_filter, growth_rate, dropout_rate=dropout_rate,
-                               weight_decay=weight_decay)
+    x, nb_filter = dense_block(x, nb_layers, nb_filter, growth_rate, dropout_rate=dropout_rate, weight_decay=weight_decay)
 
     x = BatchNormalization(mode=0, axis=concat_axis, gamma_regularizer=l2(weight_decay),
                            beta_regularizer=l2(weight_decay))(x)

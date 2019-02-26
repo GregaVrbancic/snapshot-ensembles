@@ -1,5 +1,6 @@
 import numpy as np
 import os
+import math
 
 import keras.callbacks as callbacks
 from keras.callbacks import Callback
@@ -102,6 +103,6 @@ class SnapshotCallbackBuilder:
     def _linear_anneal_schedule(self, t):
         t += 1 # increase by 1 because of current epoch t, starts with 0
         if self.M == 0:
-            return self.lr - (self.lr / self.T * t)
-        return self.lr - (self.lr / math.ceil(self.T / self.M) * math.fmod(t - 1, math.ceil(self.T / self.M)))
+            return self.alpha_zero - (self.alpha_zero / self.T * t)
+        return self.alpha_zero - (self.alpha_zero / math.ceil(self.T / self.M) * math.fmod(t - 1, math.ceil(self.T / self.M)))
 
