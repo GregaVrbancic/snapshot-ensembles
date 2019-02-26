@@ -40,7 +40,7 @@ class SnapshotCallbackBuilder:
     increase the learning rate.
     """
 
-    def __init__(self, nb_epochs, nb_snapshots, init_lr=0.1):
+    def __init__(self, nb_epochs, nb_snapshots, init_lr=0.1, anneal_schedule='cosine'):
         """
         Initialize a snapshot callback builder.
 
@@ -52,6 +52,7 @@ class SnapshotCallbackBuilder:
         self.T = nb_epochs
         self.M = nb_snapshots
         self.alpha_zero = init_lr
+        self.anneal_schedule = anneal_schedule
 
     def get_callbacks(self, model_prefix='Model'):
         """
@@ -67,9 +68,21 @@ class SnapshotCallbackBuilder:
         if not os.path.exists('weights/'):
             os.makedirs('weights/')
 
+        selected_schedule = None
+
+        if self.anneal_schedule == 'cosine':
+            selected_schedule = self._cosine_anneal_schedule
+        elif self.anneal_schedule == 'sine':
+            selected_schedule = self._sine_anneal_schedule
+        elif self.anneal_schedule == 'linear':
+            selected_schedule = self._linear_anneal_schedule
+        else
+            print('selected annealing schedule does not exist... defaulting to cosine annealing schedule.')
+            selected_schedule = self._cosine_anneal_schedule
+
         callback_list = [callbacks.ModelCheckpoint("weights/%s-Best.h5" % model_prefix, monitor="val_acc",
                                                     save_best_only=True, save_weights_only=True),
-                         callbacks.LearningRateScheduler(schedule=self._cosine_anneal_schedule),
+                         callbacks.LearningRateScheduler(schedule=selected_schedule),
                          SnapshotModelCheckpoint(self.T, self.M, fn_prefix='weights/%s' % model_prefix)]
 
         return callback_list
@@ -79,4 +92,16 @@ class SnapshotCallbackBuilder:
         cos_inner /= self.T // self.M
         cos_out = np.cos(cos_inner) + 1
         return float(self.alpha_zero / 2 * cos_out)
+
+    def _sine_anneal_schedule(self, t):
+        t += 1 # increase by 1 because of current epoch t, starts with 0
+        if self.M == 0:
+            return (self.alpha_zero / 2) * (math.cos((math.pi * t) / self.T) + 1)
+        return (self.alpha_zero / 2) * (math.cos((math.pi * math.fmod(t - 1, math.ceil(self.T / self.M))) / math.ceil(self.T / self.M)) + 1)
+    
+    def _linear_anneal_schedule(self, t):
+        t += 1 # increase by 1 because of current epoch t, starts with 0
+        if self.M == 0:
+            return self.lr - (self.lr / self.T * t)
+        return self.lr - (self.lr / math.ceil(self.T / self.M) * math.fmod(t - 1, math.ceil(self.T / self.M)))
 
