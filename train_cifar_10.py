@@ -1,4 +1,4 @@
-import json
+import pickle
 import numpy as np
 import sklearn.metrics as metrics
 import argparse
@@ -85,8 +85,8 @@ hist = model.fit_generator(generator.flow(trainX, trainY, batch_size=batch_size)
                    validation_data=(testX, testY_cat),
                    nb_val_samples=testX.shape[0])
 
-with open(model_prefix + ' training.json', mode='w') as f:
-    json.dump(hist.history.tolist(), f)
+with open(model_prefix + ' training.pkl', mode='wb') as f:
+    pickle.dump(hist.history, f)
 
 yPreds = model.predict(testX)
 yPred = np.argmax(yPreds, axis=1)
