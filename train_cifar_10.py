@@ -70,12 +70,12 @@ else:
 if model_type == "wrn":
     model = WRN.create_wide_residual_network(init, nb_classes=10, N=args.wrn_N, k=args.wrn_k, dropout=0.00)
 
-    model_prefix = 'WRN-CIFAR10-%s-%d-%d' % (args.anneal, args.wrn_N * 6 + 4, args.wrn_k)
+    model_prefix = 'WRN-CIFAR10-%s-%d-%d-%d' % (args.anneal, alpha_zero, args.wrn_N * 6 + 4, args.wrn_k)
 else:
     model = DN.create_dense_net(nb_classes=10, img_dim=init, depth=args.dn_depth, nb_dense_block=1,
                                 growth_rate=args.dn_growth_rate, nb_filter=16, dropout_rate=0.2)
 
-    model_prefix = 'DenseNet-CIFAR10-%s-%d-%d' % (args.anneal, args.dn_depth, args.dn_growth_rate)
+    model_prefix = 'DenseNet-CIFAR10-%s-%d-%d-%d' % (args.anneal, alpha_zero, args.dn_depth, args.dn_growth_rate)
 
 model.compile(loss="categorical_crossentropy", optimizer="sgd", metrics=["acc"])
 print("Finished compiling")
